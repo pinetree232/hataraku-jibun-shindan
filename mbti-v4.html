@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>きみはどんな人？ 性格しらべ＋お仕事さがし</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap');
+
+  :root {
+    --sky: #EEF6FF;
+    --card: #FFFFFF;
+    --text: #2D2D2D;
+    --soft: #F4F0FF;
+    --ocean: #4DA1FF;
+    --lavender: #9B6FFF;
+    --coral: #FF6B6B;
+    --mint: #4CC97A;
+    --sun: #FFD93D;
+    --warm: #FF9A3C;
+    --radius: 24px;
+    --shadow: 0 8px 36px rgba(0,0,0,0.11);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'M PLUS Rounded 1c', sans-serif;
+    background: var(--sky);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 80px;
+    color: var(--text);
+  }
+
+  .header { text-align: center; margin-bottom: 24px; animation: fadeDown 0.6s ease; }
+  .header-emoji { font-size: 60px; display: block; margin-bottom: 6px; animation: bounce 2.5s infinite; }
+  .header h1 { font-size: 26px; font-weight: 900; color: #3A3A5C; line-height: 1.3; }
+  .header p { font-size: 15px; color: #777; margin-top: 4px; }
+
+  /* QUIZ WRAP — progress + card を同幅で揃える */
+  .quiz-wrap { width: 100%; max-width: 500px; display: flex; flex-direction: column; align-items: stretch; }
+
+  /* PROGRESS */
+  .progress-wrap { width: 100%; margin-bottom: 18px; }
+  .progress-label { font-size: 14px; color: #999; margin-bottom: 5px; text-align: center; }
+  .progress-bar { height: 14px; background: #DDD; border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--ocean), var(--lavender)); border-radius: 99px; transition: width 0.5s ease; }
+  .progress-dots { display: flex; justify-content: center; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #DDD; transition: all 0.3s; }
+  .dot.done { background: var(--ocean); }
+  .dot.current { background: var(--lavender); transform: scale(1.4); }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 30px 22px;
+    width: 100%;
+    animation: slideUp 0.4s ease;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 6px;
+    background: linear-gradient(90deg, var(--ocean), var(--lavender), var(--coral));
+  }
+
+  /* QUESTION */
+  .q-scene { font-size: 80px; text-align: center; margin-bottom: 14px; line-height: 1; }
+  .q-text { font-size: 21px; font-weight: 700; text-align: center; line-height: 1.55; color: #3A3A5C; margin-bottom: 6px; }
+  .q-sub { font-size: 13px; text-align: center; color: #AAA; margin-bottom: 26px; }
+
+  /* CHOICES */
+  .choices { display: flex; flex-direction: column; gap: 13px; }
+  .choice-btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 17px 18px; border-radius: 18px; border: 3px solid transparent;
+    background: var(--soft); cursor: pointer; font-family: inherit;
+    font-size: 17px; font-weight: 700; color: var(--text);
+    transition: all 0.2s ease; text-align: left;
+  }
+  .choice-btn:hover, .choice-btn:focus { border-color: var(--ocean); background: #EEF5FF; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(77,161,255,0.22); outline: none; }
+  .choice-btn:active { transform: scale(0.97); }
+  .choice-btn.selected { border-color: var(--lavender); background: linear-gradient(135deg, #EEF5FF, #F0EAFF); box-shadow: 0 6px 20px rgba(155,111,255,0.25); }
+  .choice-emoji { font-size: 38px; flex-shrink: 0; }
+  .choice-text { flex: 1; line-height: 1.45; }
+  .choice-label { font-size: 12px; color: #BBB; font-weight: 400; display: block; margin-top: 2px; }
+
+  /* NAV */
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; gap: 10px; }
+  .btn-back { padding: 12px 18px; border-radius: 14px; border: 2px solid #DDD; background: white; font-family: inherit; font-size: 15px; color: #999; cursor: pointer; font-weight: 700; transition: all 0.2s; }
+  .btn-back:hover { border-color: #AAA; color: #555; }
+  .btn-next { flex: 1; padding: 15px 22px; border-radius: 14px; border: none; background: linear-gradient(135deg, var(--ocean), var(--lavender)); color: white; font-family: inherit; font-size: 17px; font-weight: 900; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 14px rgba(77,161,255,0.35); }
+  .btn-next:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(77,161,255,0.45); }
+  .btn-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* START */
+  .start-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 34px 22px; width: 100%; max-width: 500px; text-align: center; animation: slideUp 0.5s ease; }
+  .start-title { font-size: 24px; font-weight: 900; color: #3A3A5C; margin-bottom: 10px; line-height: 1.4; }
+  .start-desc { font-size: 15px; color: #666; margin-bottom: 26px; line-height: 1.7; }
+  .start-features { display: flex; flex-direction: column; gap: 11px; margin-bottom: 30px; text-align: left; }
+  .feature-item { display: flex; align-items: center; gap: 12px; background: var(--soft); padding: 13px 15px; border-radius: 13px; font-size: 15px; font-weight: 700; }
+  .feature-icon { font-size: 26px; }
+  .btn-start { width: 100%; padding: 18px; border-radius: 16px; border: none; background: linear-gradient(135deg, var(--mint), var(--ocean)); color: white; font-family: inherit; font-size: 20px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 18px rgba(76,201,122,0.38); transition: all 0.2s; }
+  .btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 26px rgba(76,201,122,0.48); }
+
+  /* ===== RESULT ===== */
+  .result-card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 34px 22px; width: 100%; max-width: 500px; text-align: center; animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+  .result-badge { font-size: 90px; display: block; margin-bottom: 6px; }
+  .result-type { font-size: 40px; font-weight: 900; letter-spacing: 4px; margin-bottom: 4px; }
+  .result-name { font-size: 20px; font-weight: 700; color: #555; margin-bottom: 18px; }
+  .result-tagline { display: inline-block; background: var(--sun); color: #3A3A3A; padding: 7px 18px; border-radius: 99px; font-size: 15px; font-weight: 700; margin-bottom: 22px; }
+
+  /* personality desc */
+  .result-desc { background: var(--soft); border-radius: 18px; padding: 18px; text-align: left; margin-bottom: 18px; }
+  .result-desc-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; font-size: 16px; line-height: 1.5; }
+  .result-desc-item:last-child { margin-bottom: 0; }
+  .result-desc-icon { font-size: 22px; flex-shrink: 0; }
+
+  /* traits */
+  .result-traits { display: flex; flex-wrap: wrap; gap: 9px; justify-content: center; margin-bottom: 22px; }
+  .trait-tag { background: white; border: 2px solid var(--ocean); color: var(--ocean); padding: 5px 14px; border-radius: 99px; font-size: 14px; font-weight: 700; }
+
+  /* dim bars */
+  .dim-bars { margin-bottom: 26px; }
+  .dim-row { margin-bottom: 13px; }
+  .dim-labels { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: #666; }
+  .dim-bar-wrap { height: 15px; background: #EEE; border-radius: 99px; overflow: hidden; }
+  .dim-bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+
+  /* ===== JOBS SECTION ===== */
+  .jobs-section { margin-top: 4px; margin-bottom: 24px; text-align: left; }
+  .jobs-title {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 18px; font-weight: 900; color: #3A3A5C;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #FFF9E6, #FFF0F0);
+    border-radius: 14px;
+    border-left: 5px solid var(--warm);
+  }
+  .job-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    padding: 18px 16px;
+    margin-bottom: 14px;
+    border-left: 5px solid #DDD;
+    transition: box-shadow 0.2s;
+  }
+  .job-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.13); }
+  .job-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .job-emoji { font-size: 34px; }
+  .job-name { font-size: 17px; font-weight: 900; color: #3A3A5C; }
+  .job-place { font-size: 12px; color: #AAA; font-weight: 400; }
+  .job-tasks { list-style: none; padding: 0; }
+  .job-tasks li {
+    display: flex; align-items: flex-start; gap: 8px;
+    font-size: 14px; line-height: 1.6; color: #444;
+    margin-bottom: 6px; padding-bottom: 6px;
+    border-bottom: 1px dashed #EEE;
+  }
+  .job-tasks li:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .task-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .job-point {
+    margin-top: 10px;
+    background: #F6FFF8;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #2A7A40;
+    font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* retry */
+  .btn-retry { width: 100%; padding: 17px; border-radius: 16px; border: none; background: linear-gradient(135deg, var(--coral), var(--warm)); color: white; font-family: inherit; font-size: 19px; font-weight: 900; cursor: pointer; box-shadow: 0 4px 14px rgba(255,107,107,0.38); transition: all 0.2s; }
+  .btn-retry:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(255,107,107,0.48); }
+
+  /* show more jobs */
+  .job-hidden { display: none; }
+  .job-hidden.visible { display: block; animation: slideUp 0.35s ease; }
+  .btn-more-jobs {
+    width: 100%; padding: 14px; border-radius: 14px;
+    border: 2.5px dashed var(--lavender);
+    background: white; color: var(--lavender);
+    font-family: inherit; font-size: 16px; font-weight: 900;
+    cursor: pointer; margin-bottom: 14px;
+    transition: all 0.2s;
+  }
+  .btn-more-jobs:hover { background: var(--soft); border-style: solid; }
+  .btn-more-jobs.hidden { display: none; }
+
+  /* SHARE BUTTONS */
+  .share-section { margin-top: 6px; margin-bottom: 16px; }
+  .share-label { font-size: 14px; color: #999; text-align: center; margin-bottom: 10px; font-weight: 700; }
+  .share-btns { display: flex; gap: 10px; }
+  .btn-share {
+    flex: 1; padding: 14px 10px; border-radius: 14px; border: none;
+    font-family: inherit; font-size: 15px; font-weight: 900;
+    cursor: pointer; transition: all 0.2s; display: flex;
+    align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-share:hover { transform: translateY(-2px); }
+  .btn-download { background: linear-gradient(135deg, #667eea, #764ba2); color: white; box-shadow: 0 4px 14px rgba(102,126,234,0.4); }
+  .btn-x      { background: #000; color: white; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+  .btn-share-generating { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+  .audio-hint { font-size: 12px; color: #BBB; text-align: center; margin-top: 12px; }
+
+  #app { width: 100%; max-width: 500px; }
+
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes slideUp { from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes popIn { from{opacity:0;transform:scale(0.82)}to{opacity:1;transform:scale(1)} }
+  @keyframes bounce { 0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)} }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  /* ===== AUTH SCREEN ===== */
+  .auth-card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:34px 22px; width:100%; max-width:500px; text-align:center; animation:slideUp 0.5s ease; }
+  .auth-title { font-size:22px; font-weight:900; color:#3A3A5C; margin-bottom:10px; line-height:1.4; }
+  .auth-desc { font-size:15px; color:#666; margin-bottom:24px; line-height:1.7; }
+  .auth-input-wrap { margin-bottom:16px; text-align:left; }
+  .auth-input-wrap label { font-size:14px; font-weight:700; color:#555; display:block; margin-bottom:6px; }
+  .auth-input { width:100%; padding:14px 16px; border-radius:14px; border:2.5px solid #DDD; font-family:inherit; font-size:17px; font-weight:700; color:var(--text); background:#fff; outline:none; transition:border-color 0.2s; }
+  .auth-input:focus { border-color:var(--ocean); }
+  .auth-input.error { border-color:var(--coral); }
+  .auth-error { font-size:13px; color:var(--coral); margin-top:4px; display:none; }
+  .auth-error.show { display:block; }
+  .btn-auth { width:100%; padding:18px; border-radius:16px; border:none; background:linear-gradient(135deg,var(--ocean),var(--lavender)); color:#fff; font-family:inherit; font-size:19px; font-weight:900; cursor:pointer; box-shadow:0 4px 18px rgba(77,161,255,0.38); transition:all 0.2s; margin-bottom:14px; }
+  .btn-auth:hover { transform:translateY(-2px); box-shadow:0 8px 26px rgba(77,161,255,0.48); }
+  .btn-auth:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+  .auth-divider { display:flex; align-items:center; gap:10px; margin:16px 0; }
+  .auth-divider-line { flex:1; height:1px; background:#EEE; }
+  .auth-divider-text { font-size:13px; color:#BBB; }
+  .btn-line { width:100%; padding:16px; border-radius:16px; border:none; background:#06C755; color:#fff; font-family:inherit; font-size:17px; font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; transition:all 0.2s; box-shadow:0 4px 14px rgba(6,199,85,0.35); }
+  .btn-line:hover { transform:translateY(-2px); box-shadow:0 8px 22px rgba(6,199,85,0.45); }
+  .btn-line svg { flex-shrink:0; }
+  .auth-note { font-size:12px; color:#BBB; margin-top:16px; line-height:1.6; }
+
+  /* ===== CONSENT SCREEN ===== */
+  .consent-card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:34px 22px; width:100%; max-width:500px; animation:slideUp 0.5s ease; }
+  .consent-title { font-size:20px; font-weight:900; color:#3A3A5C; margin-bottom:16px; text-align:center; }
+  .consent-items { margin-bottom:22px; display:flex; flex-direction:column; gap:12px; }
+  .consent-item { display:flex; align-items:flex-start; gap:12px; background:var(--soft); padding:14px; border-radius:14px; }
+  .consent-item-icon { font-size:24px; flex-shrink:0; }
+  .consent-item-text { font-size:15px; line-height:1.6; color:#444; }
+  .consent-item-text strong { color:#3A3A5C; display:block; margin-bottom:2px; }
+  .consent-toggle-wrap { background:#FFF8E6; border-radius:16px; padding:18px; margin-bottom:20px; border:2px solid #FFD93D; }
+  .consent-toggle-row { display:flex; align-items:center; gap:14px; cursor:pointer; }
+  .consent-toggle-label { flex:1; font-size:16px; font-weight:700; color:#3A3A5C; line-height:1.5; }
+  .consent-toggle-sub { font-size:13px; color:#888; font-weight:400; margin-top:2px; display:block; }
+  .toggle-switch { position:relative; width:52px; height:30px; flex-shrink:0; }
+  .toggle-switch input { opacity:0; width:0; height:0; }
+  .toggle-slider { position:absolute; top:0; left:0; right:0; bottom:0; background:#DDD; border-radius:30px; transition:0.3s; }
+  .toggle-slider::before { content:''; position:absolute; width:22px; height:22px; left:4px; bottom:4px; background:#fff; border-radius:50%; transition:0.3s; }
+  .toggle-switch input:checked + .toggle-slider { background:var(--mint); }
+  .toggle-switch input:checked + .toggle-slider::before { transform:translateX(22px); }
+  .consent-note { font-size:12px; color:#999; text-align:center; margin-bottom:20px; line-height:1.6; }
+  .btn-consent-ok { width:100%; padding:18px; border-radius:16px; border:none; background:linear-gradient(135deg,var(--mint),var(--ocean)); color:#fff; font-family:inherit; font-size:19px; font-weight:900; cursor:pointer; box-shadow:0 4px 18px rgba(76,201,122,0.38); transition:all 0.2s; }
+  .btn-consent-ok:hover { transform:translateY(-2px); }
+  .btn-consent-skip { width:100%; padding:12px; border-radius:14px; border:2px solid #DDD; background:#fff; color:#999; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer; margin-top:10px; transition:all 0.2s; }
+  .btn-consent-skip:hover { border-color:#AAA; color:#666; }
+
+  /* ===== SAVE STATUS ===== */
+  .save-status { display:flex; align-items:center; gap:8px; font-size:13px; color:#AAA; margin-top:10px; justify-content:center; min-height:22px; }
+  .save-spinner { width:14px; height:14px; border:2px solid #DDD; border-top-color:var(--ocean); border-radius:50%; animation:spin 0.8s linear infinite; }
+  .save-ok { color:var(--mint); font-weight:700; }
+  .save-err { color:var(--coral); }
+</style>
+</head>
+<!-- Firebase SDK (モジュール形式) -->
+<script type="module">
+// ============================================================
+// FIREBASE CONFIG — ここにご自身のFirebase設定を貼り付けてください
+// 未設定のままでもlocalStorageで動作します
+// ============================================================
+const FIREBASE_CONFIG = {
+  apiKey:            "YOUR_API_KEY",
+  authDomain:        "YOUR_PROJECT.firebaseapp.com",
+  projectId:         "YOUR_PROJECT_ID",
+  storageBucket:     "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId:             "YOUR_APP_ID"
+};
+
+const IS_FIREBASE_CONFIGURED = FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";
+
+let db = null;
+let fbAuth = null;
+
+if (IS_FIREBASE_CONFIGURED) {
+  try {
+    const { initializeApp }   = await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js');
+    const { getFirestore, collection, addDoc, serverTimestamp } =
+      await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js');
+    const { getAuth, signInAnonymously, signInWithCustomToken } =
+      await import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js');
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    db = getFirestore(app);
+    fbAuth = getAuth(app);
+
+    window._fbAddDoc     = addDoc;
+    window._fbCollection = collection;
+    window._fbTimestamp  = serverTimestamp;
+    window._fbSignInAnon = () => signInAnonymously(fbAuth);
+
+    console.log('[MBTI] Firebase 接続済み');
+  } catch(e) {
+    console.warn('[MBTI] Firebase 初期化失敗 → localStorageで動作します', e);
+  }
+} else {
+  console.info('[MBTI] Firebase 未設定 → localStorageで動作します');
+}
+
+// グローバルに公開してメインスクリプトから参照できるようにする
+window._firebaseReady = true;
+window._firestoreDb   = db;
+</script>
+<body>
+
+<div class="header">
+  <span class="header-emoji">🌟</span>
+  <h1>きみはどんな人？</h1>
+  <p>性格しらべ ＋ むいているお仕事さがし</p>
+</div>
+
+<div id="app"></div>
+
+<script>
+// ============================================================
+// QUESTIONS
+// ============================================================
+const QUESTIONS = [
+  { dim:'EI', scene:'🏫🎉', text:'たくさんの人が\nあつまる場所は\nどう感じる？', sub:'パーティーやおまつりのとき',
+    a:{emoji:'😄',text:'わくわく！\nたのしい！',label:'もっといたい',val:'E'},
+    b:{emoji:'😰',text:'つかれちゃう…\nひとりになりたい',label:'はやく帰りたい',val:'I'} },
+  { dim:'EI', scene:'📅', text:'休みの日、\nなにがしたい？', sub:'じぶんが好きな方をえらんでね',
+    a:{emoji:'👫',text:'ともだちと\nいっしょに遊ぶ！',label:'だれかといると元気になる',val:'E'},
+    b:{emoji:'🏠',text:'おうちでひとり\nのんびりする',label:'ひとりの時間が大事',val:'I'} },
+  { dim:'SN', scene:'🍰', text:'ケーキをみたとき\nなにを考える？', sub:'どっちが近い？',
+    a:{emoji:'😋',text:'あまそう！\nおいしそう！',label:'いまここのことを考える',val:'S'},
+    b:{emoji:'🤔',text:'「これ、どうやって\nつくるんだろう？」',label:'あれこれ想像する',val:'N'} },
+  { dim:'SN', scene:'📚', text:'何かをおぼえるとき、\nどっちが好き？', sub:'',
+    a:{emoji:'📝',text:'じっさいにやって\nおぼえる',label:'手や体で覚える',val:'S'},
+    b:{emoji:'💡',text:'「なぜそうなるの？」\nと考えながら覚える',label:'理由や仕組みが気になる',val:'N'} },
+  { dim:'TF', scene:'😢', text:'ともだちが\nかなしんでいたら？', sub:'まず最初にすること',
+    a:{emoji:'🤗',text:'そばにいて\n「大丈夫だよ」とはなす',label:'きもちに寄り添う',val:'F'},
+    b:{emoji:'🔍',text:'「なんでかな？」と\n理由を考える',label:'なにがおきたか整理する',val:'T'} },
+  { dim:'TF', scene:'⚖️', text:'じぶんの意見と\nともだちの意見が\nちがうとき', sub:'',
+    a:{emoji:'💬',text:'ともだちの意見を\nもっとよく聞く',label:'あいてを大事にする',val:'F'},
+    b:{emoji:'🎯',text:'じぶんが正しいと\n思うことを言う',label:'はっきり伝える',val:'T'} },
+  { dim:'JP', scene:'🗓️', text:'旅行にいくとき、\nどうする？', sub:'',
+    a:{emoji:'📋',text:'じぜんにきちんと\n計画をたてる',label:'スケジュールが安心',val:'J'},
+    b:{emoji:'🌊',text:'いったときに\nきめればいい！',label:'そのときのきぶんで',val:'P'} },
+  { dim:'JP', scene:'🧹', text:'つかった後、\nものをどこに？', sub:'',
+    a:{emoji:'📦',text:'すぐにもとの場所に\nきちんとかたづける',label:'いつもきれいにしたい',val:'J'},
+    b:{emoji:'😅',text:'あとでまとめて\nかたづける',label:'まあ、あとで…',val:'P'} },
+  { dim:'EI', scene:'🏃', text:'ひとりで何かを\nするとき、どう感じる？', sub:'',
+    a:{emoji:'😊',text:'あんしん、\nじぶんのペースでできる',label:'ひとり時間が好き',val:'I'},
+    b:{emoji:'😟',text:'さびしい…\nだれかいてほしい',label:'みんなといる方がいい',val:'E'} },
+  { dim:'SN', scene:'☁️', text:'空をみているとき、\nどんなことを考える？', sub:'',
+    a:{emoji:'⛅',text:'「くもが\nおおきいな」',label:'みたままを感じる',val:'S'},
+    b:{emoji:'🐉',text:'「くもがりゅうに\nみえる！」',label:'じぶんだけのものが見える',val:'N'} },
+  { dim:'TF', scene:'🏆', text:'じぶんをほめるなら、\nどっちがうれしい？', sub:'',
+    a:{emoji:'❤️',text:'「やさしいね、\nありがとう」',label:'きもちでほめられたい',val:'F'},
+    b:{emoji:'🥇',text:'「すごい！ちゃんと\nできてる！」',label:'けっかでほめられたい',val:'T'} },
+  { dim:'JP', scene:'🎲', text:'ゲームをするとき、\nどっちが好き？', sub:'',
+    a:{emoji:'📖',text:'ルールをちゃんと\nおぼえてからやる',label:'ルールが大事',val:'J'},
+    b:{emoji:'🎮',text:'まずやってみながら\nおぼえる',label:'まずやってみる',val:'P'} }
+];
+
+// ============================================================
+// JOBS DATA — 知的障がいのある方が多く就いている仕事×具体業務
+// ============================================================
+const JOBS = {
+  E: [
+    { emoji:'🛒', name:'スーパーやコンビニでの品だし・レジ補助', place:'スーパー・コンビニ・ドラッグストア', color:'#4DA1FF',
+      tasks:[{icon:'📦',text:'届いた商品を棚の決まった場所にならべる'},{icon:'🔖',text:'値段のシールを商品にはる'},{icon:'🛒',text:'買い物カゴやカートをもとの場所にもどす'},{icon:'🧹',text:'棚のまわりをきれいにふく'}],
+      point:'👥 お客さんやスタッフと話す場面が多い。元気なあいさつが活かせる！'},
+    { emoji:'🍽️', name:'レストラン・カフェでの配膳・食器片づけ', place:'飲食店・学校給食・病院食堂', color:'#FF9A3C',
+      tasks:[{icon:'🥗',text:'料理をお客さんのテーブルに運ぶ'},{icon:'🫙',text:'使い終わった食器を決まった場所にもどす'},{icon:'🧼',text:'テーブルをふいてきれいにする'},{icon:'🥄',text:'スプーンやフォークを種類ごとにわける'}],
+      point:'👥 お客さんへの「どうぞ」「ありがとうございます」が大切な仕事！'},
+    { emoji:'🏨', name:'ホテル・施設での客室補助', place:'ホテル・旅館・宿泊施設', color:'#7C4DFF',
+      tasks:[{icon:'🛏️',text:'シーツやタオルを補充する'},{icon:'🧴',text:'アメニティを決まった場所に置く'},{icon:'🗑️',text:'部屋のゴミをまとめて捨てる'},{icon:'🚿',text:'使ったタオルを専用カゴに集める'}],
+      point:'🌟 チームで動く仕事。明るく動ける人が頼りにされる！'},
+    { emoji:'🎡', name:'レジャー施設・遊園地スタッフ補助', place:'テーマパーク・プール・スポーツ施設', color:'#FF5722',
+      tasks:[{icon:'🎟️',text:'入場券のチェックをお手伝いする'},{icon:'🧹',text:'施設内をきれいにそうじする'},{icon:'🗑️',text:'ゴミ箱を確認してまとめる'},{icon:'🚻',text:'トイレの補充品を確認して補充する'}],
+      point:'🎉 にぎやかな場所が好きな人にぴったり！'},
+    { emoji:'🌸', name:'花屋での商品整理・接客補助', place:'花屋・園芸店', color:'#E91E8C',
+      tasks:[{icon:'💐',text:'花束の水を替えて新鮮に保つ'},{icon:'🌿',text:'葉や枯れた花をとりのぞく'},{icon:'🏷️',text:'値段カードを正しい場所につける'},{icon:'📦',text:'配達用の商品を袋に入れる'}],
+      point:'🌺 植物が好きな人に！自然にふれながら働ける仕事！'},
+  ],
+  I: [
+    { emoji:'📦', name:'工場・倉庫での仕分け・袋づめ', place:'食品工場・物流倉庫・部品工場', color:'#607D8B',
+      tasks:[{icon:'🏷️',text:'商品をサイズや種類ごとにわける'},{icon:'👜',text:'決まった数だけ袋や箱につめる'},{icon:'✅',text:'数が合っているか数えて確認する'},{icon:'🔧',text:'機械のそばで流れてくる製品をチェックする'}],
+      point:'🎧 ひとりで集中して作業できる。黙々とやるのが得意な人に向いてる！'},
+    { emoji:'🌿', name:'農作業・農産物の加工', place:'農場・農業法人・就労継続支援事業所', color:'#4CC97A',
+      tasks:[{icon:'🥬',text:'野菜や果物を収穫する'},{icon:'📏',text:'大きさや形でわけて選別する'},{icon:'📦',text:'箱に決まった量をつめて出荷する準備をする'},{icon:'💧',text:'植物に水をやったり草をとったりする'}],
+      point:'🌱 自然の中でマイペースに働ける。体を動かすのが好きな人にぴったり！'},
+    { emoji:'🖨️', name:'パソコン・データ入力補助', place:'会社の事務所・役所・福祉施設', color:'#9B6FFF',
+      tasks:[{icon:'⌨️',text:'名前や数字をパソコンに打ち込む'},{icon:'📄',text:'書類をスキャンしてファイルに保存する'},{icon:'🗂️',text:'書類を種類ごとにわけて整理する'},{icon:'🖊️',text:'ハンコを押したり封筒に宛名を書く補助をする'}],
+      point:'💻 くり返し作業が多い。正確さが得意な静かな環境で働ける！'},
+    { emoji:'📚', name:'図書館での本の整理・返却補助', place:'図書館・学校図書室', color:'#5C8A5C',
+      tasks:[{icon:'📖',text:'返却された本を決まった棚にもどす'},{icon:'🔢',text:'本の番号を見て正しい場所にならべる'},{icon:'🧹',text:'棚のほこりをふく'},{icon:'📋',text:'返却リストに記録する'}],
+      point:'📚 静かな空間で黙々と作業できる。本が好きな人にもぴったり！'},
+    { emoji:'🐾', name:'動物の世話・ペットショップ補助', place:'ペットショップ・動物病院・動物園', color:'#FF9800',
+      tasks:[{icon:'🍖',text:'決まった量のエサをあげる'},{icon:'🧼',text:'ケージや水入れをそうじする'},{icon:'💧',text:'水を新鮮なものに替える'},{icon:'🐕',text:'動物の様子を観察して異常を報告する'}],
+      point:'🐾 動物が好きな人に！静かに集中できる環境で働ける！'},
+  ],
+  S: [
+    { emoji:'🧹', name:'清掃・ビルメンテナンス', place:'オフィス・学校・病院・商業施設', color:'#26C6DA',
+      tasks:[{icon:'🧽',text:'床をモップやほうきできれいにする'},{icon:'🪟',text:'窓やガラスをふいてぴかぴかにする'},{icon:'🚽',text:'トイレを決められた手順でそうじする'},{icon:'🗑️',text:'ゴミをあつめて指定の場所に捨てる'}],
+      point:'📋 やることがはっきり決まっている。ていねいにできる人が輝ける仕事！'},
+    { emoji:'🍱', name:'弁当・食品の盛りつけ・ラベルはり', place:'惣菜工場・スーパーバックヤード', color:'#FF6B6B',
+      tasks:[{icon:'🍚',text:'ごはんやおかずを決まった位置に盛りつける'},{icon:'🏷️',text:'値段や消費期限のラベルをはる'},{icon:'🌡️',text:'温度や衛生チェックの記録をつける'},{icon:'📦',text:'完成した商品を箱に並べて整える'}],
+      point:'👁️ 見た目のていねいさが大切。コツコツできる人に向いてる！'},
+    { emoji:'🧺', name:'クリーニング・洗濯補助', place:'クリーニング工場・ホテル・病院リネン室', color:'#4DA1FF',
+      tasks:[{icon:'👕',text:'衣類を種類や色でわける'},{icon:'🔢',text:'決まった数をまとめてネットに入れる'},{icon:'🏷️',text:'洗い終わった衣類にタグをつける'},{icon:'📐',text:'タオルや制服を決まったたたみ方で折る'}],
+      point:'🧺 手順通りにきちんとやりたい人に向いてる！'},
+    { emoji:'🔧', name:'機械・設備の点検補助', place:'工場・施設管理・メンテナンス会社', color:'#37474F',
+      tasks:[{icon:'👁️',text:'機械に異常がないか決められた項目を見て確認する'},{icon:'📋',text:'点検結果を記録用紙に書く'},{icon:'🔩',text:'ネジのゆるみや部品のよごれを報告する'},{icon:'🧴',text:'決められた部品に油や薬品をぬる'}],
+      point:'🔍 「ちゃんと確認したい」気持ちが活きる仕事！'},
+    { emoji:'🌳', name:'公園・施設の環境整備', place:'公園管理・市役所・スポーツ施設', color:'#4CC97A',
+      tasks:[{icon:'🌿',text:'草刈りや落ち葉を集める'},{icon:'🚰',text:'水やりや花の手入れをする'},{icon:'🪑',text:'ベンチや遊具のよごれをふく'},{icon:'🗑️',text:'ゴミを拾って分別して捨てる'}],
+      point:'🌤️ 屋外でのびのび動ける。体を動かすのが好きな人にぴったり！'},
+  ],
+  N: [
+    { emoji:'🎨', name:'手工芸・アート制作補助', place:'福祉作業所・就労継続支援B型事業所', color:'#FF6B9D',
+      tasks:[{icon:'✂️',text:'折り紙や布を決まった形に切る'},{icon:'🖌️',text:'色をぬったり絵を描いて商品をつくる'},{icon:'📿',text:'アクセサリーやクラフト品を組み立てる'},{icon:'🏷️',text:'完成した作品にラベルや値札をつける'}],
+      point:'✨ じぶんのセンスを活かせる。ものをつくるのが好きな人にぴったり！'},
+    { emoji:'🖨️', name:'パソコン・データ入力補助', place:'会社の事務所・役所', color:'#9B6FFF',
+      tasks:[{icon:'⌨️',text:'名前や数字をパソコンに打ち込む'},{icon:'📄',text:'書類をスキャンしてファイルに保存する'},{icon:'🗂️',text:'書類を種類ごとにわけて整理する'},{icon:'🖊️',text:'封筒に宛名を書く補助をする'}],
+      point:'💻 正確さが得意な人に向いてる！'},
+    { emoji:'🎬', name:'映像・音楽・SNS制作の補助', place:'福祉作業所・クリエイティブ系事業所', color:'#FF5722',
+      tasks:[{icon:'📸',text:'写真を撮ったり整理する'},{icon:'🎵',text:'BGMを選んで組み合わせる補助をする'},{icon:'💻',text:'動画や画像を決まったフォルダに整理する'},{icon:'🏷️',text:'ファイルに名前をつけて保存する'}],
+      point:'🎨 創造的なことが好きな人に！個性が活かせる仕事！'},
+    { emoji:'🌱', name:'農作業・農産物の加工', place:'農場・農業法人・就労継続支援事業所', color:'#4CC97A',
+      tasks:[{icon:'🥬',text:'野菜や果物を収穫する'},{icon:'📏',text:'大きさや形でわけて選別する'},{icon:'📦',text:'箱に決まった量をつめて出荷する準備をする'},{icon:'💧',text:'植物に水をやったり草をとったりする'}],
+      point:'🌱 自然の変化を感じながら働ける。気づきが大事な仕事！'},
+    { emoji:'🐾', name:'動物の世話・ペットショップ補助', place:'ペットショップ・動物病院', color:'#FF9800',
+      tasks:[{icon:'🍖',text:'決まった量のエサをあげる'},{icon:'🧼',text:'ケージや水入れをそうじする'},{icon:'💧',text:'水を新鮮なものに替える'},{icon:'🐕',text:'動物の様子を観察して報告する'}],
+      point:'🐾 動物の気持ちを読み取れる感性が活きる！'},
+  ],
+  T: [
+    { emoji:'🔧', name:'機械・設備の点検補助', place:'工場・施設管理・メンテナンス会社', color:'#37474F',
+      tasks:[{icon:'👁️',text:'機械に異常がないか決められた項目を見て確認する'},{icon:'📋',text:'点検結果を記録用紙に書く'},{icon:'🔩',text:'ネジのゆるみや部品のよごれを報告する'},{icon:'🧴',text:'決められた部品に油や薬品をぬる'}],
+      point:'🔍 「ちゃんと確認したい」気持ちが活きる。正確さが求められる仕事！'},
+    { emoji:'📦', name:'物流・荷物の仕分け', place:'宅配会社・配送センター・倉庫', color:'#795548',
+      tasks:[{icon:'📮',text:'荷物の宛先をみて決まったコースに仕分ける'},{icon:'⚖️',text:'荷物を重さや大きさで並べ替える'},{icon:'🏷️',text:'バーコードをスキャンして管理する'},{icon:'🚚',text:'トラックへの積み込みを手伝う'}],
+      point:'🎯 ルール通りに正確に動ける人が活躍できる！'},
+    { emoji:'📮', name:'郵便物・書類の仕分け・配布', place:'会社内郵便室・役所・病院', color:'#5C8A5C',
+      tasks:[{icon:'📬',text:'届いた郵便を部署ごとに仕分ける'},{icon:'🚶',text:'社内の各部署に書類を届ける'},{icon:'📋',text:'配布リストと照らし合わせて確認する'},{icon:'📦',text:'封筒の封をして発送準備をする'}],
+      point:'📋 毎日同じ流れで動ける。決まりを守るのが得意な人に最適！'},
+    { emoji:'🖨️', name:'パソコン・データ入力補助', place:'会社の事務所・役所', color:'#9B6FFF',
+      tasks:[{icon:'⌨️',text:'名前や数字をパソコンに打ち込む'},{icon:'📄',text:'書類をスキャンしてファイルに保存する'},{icon:'🗂️',text:'書類を種類ごとにわけて整理する'},{icon:'✅',text:'入力ミスがないか確認する'}],
+      point:'💻 正確さとくり返しが得意な人に向いてる！'},
+    { emoji:'🌿', name:'農作業・農産物の検品', place:'農場・農業法人・食品加工場', color:'#4CC97A',
+      tasks:[{icon:'👁️',text:'形や色がおかしい野菜をはじく検品作業'},{icon:'⚖️',text:'重さをはかって規格通りか確認する'},{icon:'📦',text:'合格した商品を箱につめる'},{icon:'📋',text:'作業記録をつける'}],
+      point:'✅ 「ちゃんと確認する」ことが直接品質につながる仕事！'},
+  ],
+  F: [
+    { emoji:'🧑‍🦽', name:'福祉施設での補助業務', place:'デイサービス・グループホーム・介護施設', color:'#E91E8C',
+      tasks:[{icon:'☕',text:'飲み物やお菓子を配る'},{icon:'🎮',text:'レクリエーションの準備・片づけを手伝う'},{icon:'👕',text:'洗濯物をたたんで種類ごとに分ける'},{icon:'🌸',text:'「おはようございます」など声かけをする'}],
+      point:'❤️ やさしさや気づかいがそのまま仕事になる。人の笑顔が好きな人に！'},
+    { emoji:'🌸', name:'保育・学童での補助スタッフ', place:'保育園・学童クラブ・放課後等デイ', color:'#FF9A3C',
+      tasks:[{icon:'🧸',text:'子どもたちの遊びに付き合う'},{icon:'🍱',text:'おやつや給食を配る'},{icon:'🎨',text:'工作や塗り絵の材料を準備する'},{icon:'👟',text:'子どものくつや持ち物を整える補助をする'}],
+      point:'🌟 子どもたちの「ありがとう」が直接もらえる！温かい現場！'},
+    { emoji:'🛒', name:'スーパーでの品だし・接客補助', place:'スーパー・コンビニ・ドラッグストア', color:'#4DA1FF',
+      tasks:[{icon:'📦',text:'届いた商品を棚の決まった場所にならべる'},{icon:'😊',text:'困っているお客さんに声をかける'},{icon:'🛒',text:'買い物カゴをもとの場所にもどす'},{icon:'🧹',text:'棚のまわりをきれいにふく'}],
+      point:'👥 「ありがとう」がもらえる。人とつながるのが好きな人に！'},
+    { emoji:'☕', name:'喫茶・カフェでの補助', place:'福祉カフェ・喫茶店・社員食堂', color:'#795548',
+      tasks:[{icon:'☕',text:'コーヒーや紅茶を運ぶ'},{icon:'🍰',text:'ケーキやお菓子をお皿に盛りつける'},{icon:'🧼',text:'テーブルをきれいにふく'},{icon:'🥄',text:'食器を洗い場に運ぶ'}],
+      point:'☕ 「おいしかった」「ありがとう」が聞ける温かい仕事！'},
+    { emoji:'🐾', name:'動物の世話・ペットショップ補助', place:'ペットショップ・動物病院', color:'#FF9800',
+      tasks:[{icon:'🍖',text:'決まった量のエサをあげる'},{icon:'🧼',text:'ケージや水入れをそうじする'},{icon:'💧',text:'水を新鮮なものに替える'},{icon:'🐕',text:'動物の様子を観察して報告する'}],
+      point:'🐾 生き物を大切にする気持ちが活きる！やさしい人にぴったり！'},
+  ],
+  J: [
+    { emoji:'📮', name:'郵便物・書類の仕分け・配布', place:'会社内郵便室・役所・病院', color:'#5C8A5C',
+      tasks:[{icon:'📬',text:'届いた郵便を部署ごとに仕分ける'},{icon:'🚶',text:'社内の各部署に書類を届ける'},{icon:'📋',text:'配布リストと照らし合わせて確認する'},{icon:'📦',text:'封筒の封をして発送準備をする'}],
+      point:'📋 毎日同じ流れで動ける。決まりを守るのが得意な人に最適！'},
+    { emoji:'🧺', name:'クリーニング・洗濯補助', place:'クリーニング工場・ホテル・病院リネン室', color:'#26C6DA',
+      tasks:[{icon:'👕',text:'衣類を種類や色でわける'},{icon:'🔢',text:'決まった数をまとめてネットに入れる'},{icon:'🏷️',text:'洗い終わった衣類にタグをつける'},{icon:'📐',text:'タオルや制服を決まったたたみ方で折る'}],
+      point:'🧺 手順通りにきちんとやりたい人に向いてる！達成感が毎日ある！'},
+    { emoji:'🧹', name:'清掃・ビルメンテナンス', place:'オフィス・学校・病院・商業施設', color:'#4DA1FF',
+      tasks:[{icon:'🧽',text:'床をモップやほうきできれいにする'},{icon:'🪟',text:'窓やガラスをふいてぴかぴかにする'},{icon:'🚽',text:'トイレを決められた手順でそうじする'},{icon:'🗑️',text:'ゴミをあつめて指定の場所に捨てる'}],
+      point:'📋 やることがはっきり決まっている。手順を大切にする人に最適！'},
+    { emoji:'🍱', name:'弁当・食品の盛りつけ・ラベルはり', place:'惣菜工場・スーパーバックヤード', color:'#FF6B6B',
+      tasks:[{icon:'🍚',text:'ごはんやおかずを決まった位置に盛りつける'},{icon:'🏷️',text:'値段や消費期限のラベルをはる'},{icon:'🌡️',text:'温度や衛生チェックの記録をつける'},{icon:'📦',text:'完成した商品を箱に並べて整える'}],
+      point:'👁️ 決まりを守ってきれいに仕上げる。丁寧さが光る仕事！'},
+    { emoji:'📚', name:'図書館での本の整理・返却補助', place:'図書館・学校図書室', color:'#5C8A5C',
+      tasks:[{icon:'📖',text:'返却された本を決まった棚にもどす'},{icon:'🔢',text:'本の番号を見て正しい場所にならべる'},{icon:'🧹',text:'棚のほこりをふく'},{icon:'📋',text:'返却リストに記録する'}],
+      point:'📚 決まりを守って毎日こなせる。几帳面な人にぴったり！'},
+  ],
+  P: [
+    { emoji:'🌳', name:'公園・施設の環境整備', place:'公園管理・市役所・スポーツ施設', color:'#4CC97A',
+      tasks:[{icon:'🌿',text:'草刈りや落ち葉を集める'},{icon:'🚰',text:'水やりや花の手入れをする'},{icon:'🪑',text:'ベンチや遊具のよごれをふく'},{icon:'🗑️',text:'ゴミを拾って分別して捨てる'}],
+      point:'🌤️ 屋外でのびのび動ける。体を動かすのが好きな人にぴったり！'},
+    { emoji:'🎪', name:'イベント・催事の設営補助', place:'イベント会社・百貨店・フードフェス', color:'#FF5722',
+      tasks:[{icon:'🪑',text:'テーブルや椅子を決まった場所に並べる'},{icon:'🎈',text:'看板や飾りつけを手伝う'},{icon:'📦',text:'商品を棚や台に並べる'},{icon:'🧹',text:'イベント後の片づけをする'}],
+      point:'🎉 毎回ちがう場所・内容で変化が楽しめる。飽きっぽくても大丈夫！'},
+    { emoji:'🍽️', name:'レストランでの配膳・食器片づけ', place:'飲食店・学校給食・カフェ', color:'#FF9A3C',
+      tasks:[{icon:'🥗',text:'料理をお客さんのテーブルに運ぶ'},{icon:'🫙',text:'使い終わった食器を決まった場所にもどす'},{icon:'🧼',text:'テーブルをふいてきれいにする'},{icon:'🥄',text:'スプーンやフォークを種類ごとにわける'}],
+      point:'🌊 流れに乗って動ける仕事。その場の判断が活きる！'},
+    { emoji:'🐾', name:'動物の世話・ペットショップ補助', place:'ペットショップ・動物病院', color:'#FF9800',
+      tasks:[{icon:'🍖',text:'決まった量のエサをあげる'},{icon:'🧼',text:'ケージや水入れをそうじする'},{icon:'💧',text:'水を新鮮なものに替える'},{icon:'🐕',text:'動物の様子を観察して報告する'}],
+      point:'🐾 動物の気まぐれにも柔軟に対応できる人に向いてる！'},
+    { emoji:'🎨', name:'手工芸・アート制作補助', place:'福祉作業所・就労継続支援B型事業所', color:'#FF6B9D',
+      tasks:[{icon:'✂️',text:'折り紙や布を決まった形に切る'},{icon:'🖌️',text:'色をぬったり絵を描いて商品をつくる'},{icon:'📿',text:'アクセサリーやクラフト品を組み立てる'},{icon:'🏷️',text:'完成した作品にラベルや値札をつける'}],
+      point:'✨ じぶんのセンスや気分で取り組める。クリエイティブな人に！'},
+  ],
+};
+
+// ============================================================
+// TYPES
+// ============================================================
+const TYPES = {
+  ENFJ:{badge:'🌟',name:'リーダー',color:'#FFB347',tagline:'みんなを引っ張る太陽みたいな人',desc:['みんなのことをいつも考えています','まわりの人をはげますのが得意です','グループのまとめ役になることが多いです'],traits:['やさしい','頼りになる','話し上手'],jobKeys:['E','F','J']},
+  ENFP:{badge:'🦋',name:'はなびたいちょう',color:'#FF6B9D',tagline:'いつもワクワクが止まらない元気な人',desc:['新しいことが大好きです','アイデアがどんどん出てきます','まわりを明るくします'],traits:['元気','好奇心旺盛','クリエイティブ'],jobKeys:['E','F','P']},
+  ENTJ:{badge:'👑',name:'しれい官',color:'#E63946',tagline:'目標に向かってぐいぐい進む人',desc:['目標をもって動くのが得意です','むずかしいことも諦めません','チームを引っ張ります'],traits:['強い','決断力','行動力'],jobKeys:['E','T','J']},
+  ENTP:{badge:'⚡',name:'はっけんか',color:'#F4A261',tagline:'常識をたのしくひっくり返す人',desc:['新しいアイデアが大好きです','議論するのが楽しいです','みんなが思いつかないことを考えます'],traits:['賢い','話し好き','独創的'],jobKeys:['E','N','P']},
+  INFJ:{badge:'🔮',name:'予言者',color:'#7B2D8B',tagline:'こころの深いところが見える静かな人',desc:['人の気持ちがよくわかります','ひとりで静かに考えるのが好きです','夢や目標をしっかり持っています'],traits:['直感的','やさしい','信念が強い'],jobKeys:['I','F','J']},
+  INFP:{badge:'🌈',name:'詩人',color:'#9B59B6',tagline:'こころの中に大きな世界をもつ人',desc:['じぶんの気持ちをとても大切にします','想像力が豊かです','やさしくて感受性が強いです'],traits:['夢見がち','共感力高い','クリエイティブ'],jobKeys:['I','F','P']},
+  INTJ:{badge:'🏯',name:'戦略家',color:'#2C3E50',tagline:'じっくり考えて計画を立てる職人',desc:['先のことをいつも考えています','一人で集中するのが得意です','計画を立てるのが好きです'],traits:['論理的','独立心','完璧主義'],jobKeys:['I','N','J']},
+  INTP:{badge:'🔬',name:'研究者',color:'#1ABC9C',tagline:'「なぜ？」がとまらない頭のいい人',desc:['考えることがとにかく好きです','ひとりで静かに研究します','理屈をとても大事にします'],traits:['分析的','正確','好奇心旺盛'],jobKeys:['I','N','P']},
+  ESFJ:{badge:'🏡',name:'世話やき',color:'#E91E8C',tagline:'みんなのしあわせを考える温かい人',desc:['まわりの人の役に立つのが好きです','グループの雰囲気をよくします','責任感がとても強いです'],traits:['親切','責任感','協調性'],jobKeys:['E','F','J']},
+  ESFP:{badge:'🎪',name:'エンターテイナー',color:'#FF5722',tagline:'どこにいても場を盛り上げる人',desc:['みんなと一緒に楽しむのが大好きです','その場のノリで動くのが得意です','元気でにぎやかです'],traits:['明るい','社交的','行動的'],jobKeys:['E','F','P']},
+  ESTJ:{badge:'🏛️',name:'管理者',color:'#795548',tagline:'きちんきちんと物事を進める人',desc:['ルールを守ることを大切にします','責任をもって仕事をします','計画通りに進めるのが得意です'],traits:['きっちり','リーダーシップ','信頼できる'],jobKeys:['E','T','J']},
+  ESTP:{badge:'🏄',name:'冒険家',color:'#FF9800',tagline:'今この瞬間に全力で生きる人',desc:['行動が早くてじっとしていられません','スリルが大好きです','その場で判断するのが得意です'],traits:['行動力','度胸','楽観的'],jobKeys:['E','S','P']},
+  ISFJ:{badge:'🛡️',name:'守り人',color:'#5C8A5C',tagline:'大切な人をそっと守るやさしい人',desc:['人の役に立つことが生きがいです','細かいことをよく覚えています','信頼できる人を大切にします'],traits:['思いやり','几帳面','忠実'],jobKeys:['I','F','J']},
+  ISFP:{badge:'🎨',name:'芸術家',color:'#26C6DA',tagline:'美しいものに気づく感性の人',desc:['絵や音楽など美しいものが好きです','じぶんのペースで動くのが好きです','優しくてひかえめです'],traits:['やさしい','自由','感性豊か'],jobKeys:['I','S','P']},
+  ISTJ:{badge:'📐',name:'検査官',color:'#37474F',tagline:'コツコツまじめに積み上げる人',desc:['決めたことをきちんとやります','正確さをとても大切にします','信頼感がとても高いです'],traits:['まじめ','几帳面','信頼できる'],jobKeys:['I','S','J']},
+  ISTP:{badge:'🔧',name:'職人',color:'#607D8B',tagline:'手でつくることが得意な静かな天才',desc:['手を動かして作るのが得意です','機械や道具が大好きです','トラブルをすぐ直せます'],traits:['器用','冷静','独立心'],jobKeys:['I','T','P']},
+};
+
+// jobKeys から重複なしでジョブを最大10件取得
+function getJobsForType(typeKey) {
+  const info = TYPES[typeKey];
+  const seen = new Set();
+  const result = [];
+  // 各軸を複数回まわして最大10件収集
+  for (let pass = 0; pass < 3; pass++) {
+    for (const k of info.jobKeys) {
+      for (const job of (JOBS[k]||[])) {
+        if (!seen.has(job.name)) { seen.add(job.name); result.push(job); }
+      }
+    }
+  }
+  return result.slice(0, 10);
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let screen = 'auth';          // auth → consent → start → quiz → result
+let currentQ = 0;
+let answers = [];
+let scores = {E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+let navLock = false;
+let currentResult = null;
+
+// ユーザー情報
+let userId   = null;   // 一意ID（生成 or LINE sub）
+let userName = '';     // 表示名
+let consentGiven = false;  // データ提供同意フラグ
+
+// セッション復元（ページ再読み込み対策）
+(function restoreSession() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('mbti_user') || 'null');
+    if (saved && saved.userId) {
+      userId   = saved.userId;
+      userName = saved.userName || '';
+      screen   = 'start';  // 認証済みならスタート画面へ
+      consentGiven = saved.consentGiven || false;
+    }
+  } catch(e) {}
+})();
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  const app = document.getElementById('app');
+  if      (screen==='auth')    app.innerHTML = renderAuth();
+  else if (screen==='consent') app.innerHTML = renderConsent();
+  else if (screen==='start')   app.innerHTML = renderStart();
+  else if (screen==='quiz')    app.innerHTML = renderQuiz();
+  else {
+    app.innerHTML = renderResult(); // currentResult がここで確定する
+    saveResult(currentResult.type, [...answers]); // DOM挿入後に呼ぶ
+  }
+}
+
+// ── 認証画面 ──────────────────────────────────────────────
+function renderAuth() {
+  return `
+  <div class="auth-card">
+    <div style="font-size:64px;margin-bottom:10px;">👋</div>
+    <h2 class="auth-title">はじめに<br>なまえを おしえてね！</h2>
+    <p class="auth-desc">診断の結果をきみ専用に<br>保存するために使うよ。</p>
+
+    <div class="auth-input-wrap">
+      <label for="input-name">📝 よびかた（ニックネームでもOK）</label>
+      <input class="auth-input" id="input-name" type="text"
+        placeholder="例：たろう、はなちゃん"
+        maxlength="20"
+        oninput="onNameInput()"
+        onkeydown="if(event.key==='Enter')doAuth()"
+      />
+      <div class="auth-error" id="name-error">なまえを入れてね！</div>
+    </div>
+
+    <button class="btn-auth" id="btn-auth-submit" onclick="doAuth()">
+      ✅ これではじめる！
+    </button>
+
+    <div class="auth-divider">
+      <div class="auth-divider-line"></div>
+      <span class="auth-divider-text">または</span>
+      <div class="auth-divider-line"></div>
+    </div>
+
+    <button class="btn-line" onclick="doLineLogin()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="white">
+        <path d="M19.365 9.89c.50 0 .91.41.91.91s-.41.91-.91.91h-2.28v1.37h2.28c.50 0 .91.41.91.91s-.41.91-.91.91H16.17a.91.91 0 01-.91-.91V9.89c0-.50.41-.91.91-.91h3.195zM13.92 13.91c0 .35-.20.67-.52.83a.91.91 0 01-.99-.15l-3.20-3.62v2.94c0 .50-.41.91-.91.91s-.91-.41-.91-.91V9.89c0-.35.20-.67.52-.83a.91.91 0 01.99.15l3.20 3.62V9.89c0-.50.41-.91.91-.91s.91.41.91.91v4.02zM7.18 13.91c0 .50-.41.91-.91.91s-.91-.41-.91-.91V9.89c0-.50.41-.91.91-.91s.91.41.91.91v4.02zM4.44 14.82H1.245a.91.91 0 01-.91-.91V9.89c0-.50.41-.91.91-.91s.91.41.91.91v3.11H4.44c.50 0 .91.41.91.91s-.41.91-.91.91z"/>
+      </svg>
+      LINEでログイン
+    </button>
+
+    <p class="auth-note">
+      ※ 入力した名前はこの端末にのみ保存され、<br>
+      個人を特定するために使われることはありません。
+    </p>
+  </div>`;
+}
+
+// ── 同意取得画面 ─────────────────────────────────────────
+function renderConsent() {
+  return `
+  <div class="consent-card">
+    <div style="font-size:52px;text-align:center;margin-bottom:12px;">🤝</div>
+    <h2 class="consent-title">${userName}さんの<br>データについて</h2>
+
+    <div class="consent-items">
+      <div class="consent-item">
+        <span class="consent-item-icon">🔒</span>
+        <div class="consent-item-text">
+          <strong>あんぜんにほかんします</strong>
+          名前や個人がわかる情報は外に出ません。
+        </div>
+      </div>
+      <div class="consent-item">
+        <span class="consent-item-icon">📊</span>
+        <div class="consent-item-text">
+          <strong>みんなの役に立てます</strong>
+          まとめた統計データは、障がいのある人の<br>仕事を増やす研究に使われることがあります。
+        </div>
+      </div>
+      <div class="consent-item">
+        <span class="consent-item-icon">✋</span>
+        <div class="consent-item-text">
+          <strong>いつでもやめられます</strong>
+          同意はいつでも取り消せます。
+        </div>
+      </div>
+    </div>
+
+    <div class="consent-toggle-wrap">
+      <label class="consent-toggle-row">
+        <div class="consent-toggle-label">
+          データ提供に同意する
+          <span class="consent-toggle-sub">統計・研究目的の匿名データとして使用</span>
+        </div>
+        <div class="toggle-switch">
+          <input type="checkbox" id="consent-check" checked onchange="toggleConsent(this.checked)">
+          <span class="toggle-slider"></span>
+        </div>
+      </label>
+    </div>
+
+    <p class="consent-note">
+      同意しなくても診断は受けられます。<br>
+      その場合、診断結果はこの端末にのみ保存されます。
+    </p>
+
+    <button class="btn-consent-ok" onclick="doConsent()">
+      🎮 診断をはじめる！
+    </button>
+    <button class="btn-consent-skip" onclick="doConsentSkip()">
+      同意しないではじめる
+    </button>
+  </div>`;
+}
+
+function renderStart() {
+  return `
+  <div class="start-card">
+    <div style="font-size:68px;margin-bottom:10px;">🌟</div>
+    <h2 class="start-title">${userName ? `${userName}さんの` : 'きみの'}「好き」や「得意」を<br>みつけよう！</h2>
+    <p class="start-desc">かんたんな しつもんに こたえるだけ。<br><strong>12こ</strong> えらんだら、きみの性格タイプと<br>むいているお仕事がわかるよ！</p>
+    <div class="start-features">
+      <div class="feature-item"><span class="feature-icon">🖼️</span> 絵でわかりやすい</div>
+      <div class="feature-item"><span class="feature-icon">⏱️</span> 5分ぐらいでできる</div>
+      <div class="feature-item"><span class="feature-icon">💼</span> むいているお仕事も教えてくれる</div>
+    </div>
+    <button class="btn-start" onclick="startQuiz()">🎮 はじめる！</button>
+    <button style="margin-top:12px;background:none;border:none;font-size:13px;color:#BBB;cursor:pointer;font-family:inherit;" onclick="logoutUser()">← 別の名前でやり直す</button>
+  </div>`;
+}
+
+function renderQuiz() {
+  const q = QUESTIONS[currentQ];
+  const total = QUESTIONS.length;
+  const pct = Math.round((currentQ/total)*100);
+  // 明示的にstringとして取得し、未回答はnullで管理
+  const selected = (answers[currentQ] === 'a' || answers[currentQ] === 'b') ? answers[currentQ] : null;
+  const isASelected = selected === 'a';
+  const isBSelected = selected === 'b';
+  const hasAnswer = selected !== null;
+  let dotsHTML='';
+  for(let i=0;i<total;i++){
+    let cls = i<currentQ?'done':i===currentQ?'current':'';
+    dotsHTML+=`<div class="dot ${cls}"></div>`;
+  }
+  return `
+  <div class="quiz-wrap">
+  <div class="progress-wrap">
+    <div class="progress-label">しつもん ${currentQ+1} / ${total}</div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="progress-dots">${dotsHTML}</div>
+  </div>
+  <div class="card">
+    <div class="q-scene">${q.scene}</div>
+    <div class="q-text">${q.text.replace(/\n/g,'<br>')}</div>
+    ${q.sub?`<div class="q-sub">${q.sub}</div>`:''}
+    <div class="choices">
+      <button class="choice-btn${isASelected?' selected':''}" onclick="selectAnswer('a')" aria-pressed="${isASelected}">
+        <span class="choice-emoji">${q.a.emoji}</span>
+        <span class="choice-text">${q.a.text.replace(/\n/g,'<br>')}${q.a.label?`<span class="choice-label">${q.a.label}</span>`:''}</span>
+      </button>
+      <button class="choice-btn${isBSelected?' selected':''}" onclick="selectAnswer('b')" aria-pressed="${isBSelected}">
+        <span class="choice-emoji">${q.b.emoji}</span>
+        <span class="choice-text">${q.b.text.replace(/\n/g,'<br>')}${q.b.label?`<span class="choice-label">${q.b.label}</span>`:''}</span>
+      </button>
+    </div>
+    <div class="nav">
+      ${currentQ>0?`<button class="btn-back" onclick="goBack()">← もどる</button>`:'<div></div>'}
+      <button class="btn-next" onclick="goNext()" ${!hasAnswer?'disabled':''}>
+        ${currentQ===total-1?'🎉 けっかをみる！':'つぎへ →'}
+      </button>
+    </div>
+    <div class="audio-hint">👇 ふたつからひとつえらんでね</div>
+  </div>
+  </div>`;
+}
+
+function renderResult() {
+  const type = calcType();
+  const info = TYPES[type];
+  const jobs = getJobsForType(type);
+  currentResult = { type, name: info.name, badge: info.badge, color: info.color, tagline: info.tagline, traits: info.traits, desc: info.desc };
+
+  const dims = [
+    {l:'E 外向き',r:'I 内向き',left:scores.E,right:scores.I,color:'#4DA1FF'},
+    {l:'S 現実的',r:'N 想像的',left:scores.S,right:scores.N,color:'#9B6FFF'},
+    {l:'T 論理的',r:'F 感情的',left:scores.T,right:scores.F,color:'#FF6B6B'},
+    {l:'J きっちり',r:'P のびのび',left:scores.J,right:scores.P,color:'#4CC97A'},
+  ];
+  let barsHTML='';
+  for(const d of dims){
+    const tot=d.left+d.right;
+    const pct=tot>0?Math.round((d.left/tot)*100):50;
+    barsHTML+=`<div class="dim-row"><div class="dim-labels"><span>${d.l}</span><span>${d.r}</span></div><div class="dim-bar-wrap"><div class="dim-bar-fill" style="width:${pct}%;background:${d.color}"></div></div></div>`;
+  }
+
+  let descHTML = info.desc.map((d,i)=>{
+    const icons=['✨','💪','🌸'];
+    return `<div class="result-desc-item"><span class="result-desc-icon">${icons[i]}</span><span>${d}</span></div>`;
+  }).join('');
+
+  let traitsHTML = info.traits.map(t=>`<span class="trait-tag">✅ ${t}</span>`).join('');
+
+  let jobsHTML = '';
+  jobs.forEach((job, idx) => {
+    const isHidden = idx >= 3;
+    jobsHTML += `
+    <div class="job-card ${isHidden ? 'job-hidden' : ''}" id="job-${idx}" style="border-left-color:${job.color}">
+      <div class="job-header">
+        <span class="job-emoji">${job.emoji}</span>
+        <div>
+          <div class="job-name">${job.name}</div>
+          <div class="job-place">📍 ${job.place}</div>
+        </div>
+      </div>
+      <ul class="job-tasks">
+        ${job.tasks.map(t=>`<li><span class="task-icon">${t.icon}</span><span>${t.text}</span></li>`).join('')}
+      </ul>
+      <div class="job-point">${job.point}</div>
+    </div>`;
+  });
+
+  const hasMore = jobs.length > 3;
+  const moreCount = jobs.length - 3;
+
+  return `
+  <div class="result-card" id="result-card">
+    <div style="font-size:13px;color:#BBB;margin-bottom:4px;">きみのタイプは…</div>
+    <span class="result-badge">${info.badge}</span>
+    <div class="result-type" style="color:${info.color}">${type}</div>
+    <div class="result-name">「${info.name}」タイプ</div>
+    <span class="result-tagline">💬 ${info.tagline}</span>
+
+    <div class="result-desc">${descHTML}</div>
+    <div class="result-traits">${traitsHTML}</div>
+    <div class="dim-bars">${barsHTML}</div>
+
+    <div class="jobs-section">
+      <div class="jobs-title">💼 きみに向いているお仕事</div>
+      ${jobsHTML}
+      ${hasMore ? `<button class="btn-more-jobs" id="btn-more" onclick="showMoreJobs(${jobs.length})">👀 もっとみる（あと${moreCount}こ）</button>` : ''}
+    </div>
+
+    <div class="share-section">
+      <div class="share-label">📣 この結果をシェアしよう！</div>
+      <div class="share-btns">
+        <button class="btn-share btn-download" id="btn-dl" onclick="downloadImage()">
+          📥 画像を保存
+        </button>
+        <button class="btn-share btn-x" id="btn-x" onclick="shareToX('${type}','${info.name}','${info.tagline}')">
+          𝕏 ポストする
+        </button>
+      </div>
+      <div class="save-status" id="save-status"></div>
+    </div>
+
+    <button class="btn-retry" onclick="restart()">🔄 もう一度やってみる</button>
+  </div>`;
+}
+
+// ============================================================
+// AUTH LOGIC
+// ============================================================
+function onNameInput() {
+  document.getElementById('input-name').classList.remove('error');
+  document.getElementById('name-error').classList.remove('show');
+}
+
+function doAuth() {
+  const input = document.getElementById('input-name');
+  const name  = input ? input.value.trim() : '';
+  if (!name) {
+    if (input) input.classList.add('error');
+    const err = document.getElementById('name-error');
+    if (err) err.classList.add('show');
+    if (input) input.focus();
+    return;
+  }
+  userName = name;
+  userId   = 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2,8);
+  saveSession();
+  screen = 'consent';
+  render();
+}
+
+function doLineLogin() {
+  const LINE_CHANNEL_ID = 'YOUR_LINE_CHANNEL_ID';
+  if (LINE_CHANNEL_ID === 'YOUR_LINE_CHANNEL_ID') {
+    alert('LINE連携はLINE Developer Console設定後に有効になります。\n今回はニックネーム入力でご利用ください。');
+    return;
+  }
+  const state    = Math.random().toString(36).slice(2);
+  const redirect = encodeURIComponent(location.href);
+  sessionStorage.setItem('line_state', state);
+  location.href = `https://access.line.me/oauth2/v2.1/authorize?response_type=code&client_id=${LINE_CHANNEL_ID}&redirect_uri=${redirect}&state=${state}&scope=profile%20openid`;
+}
+
+function toggleConsent(checked) { consentGiven = checked; }
+
+function doConsent() {
+  const cb = document.getElementById('consent-check');
+  consentGiven = cb ? cb.checked : false;
+  saveSession();
+  screen = 'start';
+  render();
+}
+
+function doConsentSkip() {
+  consentGiven = false;
+  saveSession();
+  screen = 'start';
+  render();
+}
+
+function logoutUser() {
+  localStorage.removeItem('mbti_user');
+  userId = null; userName = ''; consentGiven = false;
+  screen = 'auth';
+  render();
+}
+
+function saveSession() {
+  try {
+    localStorage.setItem('mbti_user', JSON.stringify({ userId, userName, consentGiven }));
+  } catch(e) {}
+}
+
+// ============================================================
+// DATA SAVE LOGIC
+// ============================================================
+async function saveResult(type, rawAnswers) {
+  const statusEl = document.getElementById('save-status');
+  if (statusEl) statusEl.innerHTML = '<div class="save-spinner"></div><span>保存中…</span>';
+
+  const payload = {
+    userId,
+    userName:     consentGiven ? userName : '匿名',
+    consentGiven,
+    mbtiType:     type,
+    answerLog:    rawAnswers.map((choice, i) => ({
+      qIndex: i,
+      dim:    QUESTIONS[i].dim,
+      choice,
+      val:    choice ? QUESTIONS[i][choice].val : null,
+    })),
+    scores:       { ...scores },
+    version:      'v3',
+    platform:     'web',
+    userAgent:    navigator.userAgent.slice(0, 100),
+    completedAt:  new Date().toISOString(),
+  };
+
+  // ① Firestore に保存（設定済みの場合）
+  const firestoreDb = window._firestoreDb;
+  if (firestoreDb && window._fbAddDoc && window._fbCollection) {
+    try {
+      await window._fbAddDoc(
+        window._fbCollection(firestoreDb, 'mbti_results'),
+        { ...payload, serverTs: window._fbTimestamp() }
+      );
+      if (statusEl) statusEl.innerHTML = '<span class="save-ok">✅ クラウドに保存しました</span>';
+      return;
+    } catch(e) {
+      console.warn('[MBTI] Firestore保存失敗 → localStorageへ', e);
+    }
+  }
+
+  // ② フォールバック：localStorage に保存
+  try {
+    const all = JSON.parse(localStorage.getItem('mbti_logs') || '[]');
+    all.push(payload);
+    if (all.length > 50) all.splice(0, all.length - 50);
+    localStorage.setItem('mbti_logs', JSON.stringify(all));
+    if (statusEl) {
+      statusEl.innerHTML = consentGiven
+        ? '<span class="save-ok">✅ この端末に保存しました</span>'
+        : '<span style="color:#BBB;font-size:12px;">（同意なしのため端末のみに保存）</span>';
+    }
+  } catch(e) {
+    if (statusEl) statusEl.innerHTML = '<span class="save-err">保存に失敗しました</span>';
+  }
+}
+
+// ============================================================
+// QUIZ LOGIC
+// ============================================================
+function startQuiz(){screen='quiz';currentQ=0;answers=new Array(QUESTIONS.length).fill(null);navLock=false;render();}
+function selectAnswer(c){
+  if(navLock) return;
+  answers[currentQ]=c;render();
+}
+function goNext(){
+  if(navLock) return;
+  const c = answers[currentQ];
+  if(c!=='a' && c!=='b') return;
+  navLock=true;
+  setTimeout(()=>{navLock=false;},400);
+  if(currentQ<QUESTIONS.length-1){currentQ++;render();}
+  else{screen='result';render();}
+}
+function goBack(){
+  if(navLock) return;
+  if(currentQ>0){
+    navLock=true;
+    setTimeout(()=>{navLock=false;},400);
+    currentQ--;render();
+  }
+}
+
+function calcType(){
+  const sc={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  answers.forEach((c,i)=>{
+    if(c==='a'||c==='b') sc[QUESTIONS[i][c].val]++;
+  });
+  scores = sc;
+  return (sc.E>=sc.I?'E':'I')+(sc.S>=sc.N?'S':'N')+(sc.T>=sc.F?'T':'F')+(sc.J>=sc.P?'J':'P');
+}
+
+function showMoreJobs(total) {
+  for(let i=3;i<total;i++){
+    const el=document.getElementById('job-'+i);
+    if(el){ el.classList.remove('job-hidden'); el.classList.add('visible'); }
+  }
+  const btn=document.getElementById('btn-more');
+  if(btn) btn.classList.add('hidden');
+}
+
+// ============================================================
+// CANVAS IMAGE GENERATION
+// ============================================================
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return {r,g,b};
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r, y);
+  ctx.lineTo(x+w-r, y);
+  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
+  ctx.lineTo(x+w, y+h-r);
+  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
+  ctx.lineTo(x+r, y+h);
+  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
+  ctx.lineTo(x, y+r);
+  ctx.quadraticCurveTo(x, y, x+r, y);
+  ctx.closePath();
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const chars = text.split('');
+  let line = '';
+  let curY = y;
+  for (let i = 0; i < chars.length; i++) {
+    const test = line + chars[i];
+    if (ctx.measureText(test).width > maxWidth && line !== '') {
+      ctx.fillText(line, x, curY);
+      line = chars[i];
+      curY += lineHeight;
+    } else {
+      line = test;
+    }
+  }
+  ctx.fillText(line, x, curY);
+  return curY;
+}
+
+async function downloadImage() {
+  if (!currentResult) return;
+  const { type, name, badge, color, tagline, traits, desc } = currentResult;
+
+  const btn = document.getElementById('btn-dl');
+  btn.textContent = '⏳ 生成中...';
+  btn.classList.add('btn-share-generating');
+
+  try {
+  // Google Fontsが描画に反映されるまで待つ
+  await document.fonts.ready;
+
+  // Canvas setup — 1080×1080 (SNS 1:1)
+  const S = 1080;
+  const canvas = document.createElement('canvas');
+  canvas.width = S; canvas.height = S;
+  const ctx = canvas.getContext('2d');
+
+  // ── 背景グラデーション ──
+  const rgb = hexToRgb(color);
+  const grad = ctx.createLinearGradient(0, 0, S, S);
+  grad.addColorStop(0, `rgba(${rgb.r},${rgb.g},${rgb.b},1)`);
+  grad.addColorStop(1, `rgba(${Math.max(0,rgb.r-60)},${Math.max(0,rgb.g-60)},${Math.max(0,rgb.b-60)},1)`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, S, S);
+
+  // ── 装飾サークル ──
+  ctx.globalAlpha = 0.12;
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(S*0.85, S*0.15, 220, 0, Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(S*0.1, S*0.88, 160, 0, Math.PI*2); ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // ── 白カード ──
+  const cx = 60, cy = 60, cw = S-120, ch = S-120, cr = 40;
+  ctx.shadowColor = 'rgba(0,0,0,0.22)';
+  ctx.shadowBlur = 40;
+  ctx.shadowOffsetY = 12;
+  roundRect(ctx, cx, cy, cw, ch, cr);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+  // ── カード上部カラーバー ──
+  const barGrad = ctx.createLinearGradient(cx, 0, cx+cw, 0);
+  barGrad.addColorStop(0, color);
+  barGrad.addColorStop(0.5, '#9B6FFF');
+  barGrad.addColorStop(1, '#FF6B6B');
+  roundRect(ctx, cx, cy, cw, 14, 7);
+  ctx.fillStyle = barGrad;
+  ctx.fill();
+
+  // ── "きみのタイプは…" ──
+  ctx.font = '500 28px "M PLUS Rounded 1c", sans-serif';
+  ctx.fillStyle = '#BBB';
+  ctx.textAlign = 'center';
+  ctx.fillText('きみのタイプは…', S/2, cy+70);
+
+  // ── バッジ絵文字 ──
+  ctx.font = '140px serif';
+  ctx.fillText(badge, S/2, cy+210);
+
+  // ── タイプ文字 ──
+  ctx.font = '900 96px "M PLUS Rounded 1c", sans-serif';
+  ctx.fillStyle = color;
+  ctx.fillText(type, S/2, cy+310);
+
+  // ── タイプ名 ──
+  ctx.font = '700 38px "M PLUS Rounded 1c", sans-serif';
+  ctx.fillStyle = '#444';
+  ctx.fillText(`「${name}」タイプ`, S/2, cy+370);
+
+  // ── タグライン pill ──
+  const tlText = `💬 ${tagline}`;
+  ctx.font = '700 28px "M PLUS Rounded 1c", sans-serif';
+  const tlW = ctx.measureText(tlText).width + 48;
+  const tlX = S/2 - tlW/2;
+  const tlY = cy + 400;
+  roundRect(ctx, tlX, tlY, tlW, 52, 26);
+  ctx.fillStyle = '#FFD93D';
+  ctx.fill();
+  ctx.fillStyle = '#333';
+  ctx.fillText(tlText, S/2, tlY+34);
+
+  // ── 仕切り線 ──
+  ctx.strokeStyle = '#EEE';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx+40, cy+480); ctx.lineTo(cx+cw-40, cy+480);
+  ctx.stroke();
+
+  // ── 特徴タグ ──
+  ctx.font = '700 26px "M PLUS Rounded 1c", sans-serif';
+  let tagX = S/2 - (traits.reduce((a,t)=>a+ctx.measureText('✅ '+t).width+28,0))/2;
+  const tagY = cy + 510;
+  for (const t of traits) {
+    const tw = ctx.measureText('✅ '+t).width + 28;
+    roundRect(ctx, tagX, tagY, tw, 44, 22);
+    ctx.fillStyle = '#EEF5FF';
+    ctx.fill();
+    ctx.strokeStyle = '#4DA1FF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#4DA1FF';
+    ctx.textAlign = 'left';
+    ctx.fillText('✅ '+t, tagX+14, tagY+30);
+    tagX += tw + 14;
+  }
+
+  // ── 特徴説明 ──
+  ctx.textAlign = 'left';
+  const descIcons = ['✨','💪','🌸'];
+  let dy = cy + 590;
+  ctx.font = '500 27px "M PLUS Rounded 1c", sans-serif';
+  ctx.fillStyle = '#444';
+  for (let i=0; i<Math.min(desc.length,3); i++) {
+    ctx.font = '700 28px "M PLUS Rounded 1c", sans-serif';
+    ctx.fillStyle = '#555';
+    ctx.fillText(descIcons[i], cx+60, dy);
+    ctx.font = '500 27px "M PLUS Rounded 1c", sans-serif';
+    ctx.fillStyle = '#333';
+    dy = wrapText(ctx, desc[i], cx+105, dy, cw-180, 38) + 48;
+  }
+
+  // ── フッター ──
+  ctx.font = '500 24px "M PLUS Rounded 1c", sans-serif';
+  ctx.fillStyle = '#CCC';
+  ctx.textAlign = 'center';
+  ctx.fillText('きみはどんな人？ 性格しらべ＋お仕事さがし', S/2, cy+ch-30);
+
+  // ── ダウンロード ──
+  const dataURL = canvas.toDataURL('image/png');
+  const link = document.createElement('a');
+  link.download = `${type}_result.png`;
+  link.href = dataURL;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  } catch (e) {
+    alert('画像の生成に失敗しました。もう一度お試しください。');
+    console.error(e);
+  } finally {
+    btn.textContent = '📥 画像を保存';
+    btn.classList.remove('btn-share-generating');
+  }
+}
+
+function shareToX(type, name, tagline) {
+  const text = `【性格しらべ】\n\nきみのタイプは「${type}（${name}）」！\n\n💬 ${tagline}\n\n#きみはどんな人 #性格診断 #MBTI`;
+  const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+  window.open(url, '_blank', 'width=600,height=400');
+}
+
+function restart(){screen='start';scores={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};answers=new Array(QUESTIONS.length).fill(null);currentQ=0;render();}
+
+render();
+</script>
+</body>
+</html>
